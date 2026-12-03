@@ -1,0 +1,1321 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>シェアハウス</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      :root{
+        --bg:#f4eee9; --bg-soft:#ede6f0; --card:#fffaf5; --card2:#f7f0ea;
+        --ink:#4b423d; --ink2:#6d6159; --sub:#9a8b84;
+        --line:#e7dbd2; --accent:#a583a8; --accent-deep:#7d5f83;
+        --pink:#e3a7ad; --pink-soft:#f9e3e2; --gold:#d9a45b;
+        --btn:#6f6274; --btn-ink:#fff8f2;
+        --shadow:0 10px 28px rgba(96,74,86,.13);
+        --radius:20px;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#272230; --bg-soft:#2e2838; --card:#352f40; --card2:#3b3448;
+          --ink:#f2e9e2; --ink2:#cfc2c6; --sub:#a294a5;
+          --line:#4b4258; --accent:#c4a3c9; --accent-deep:#d9bfe0;
+          --pink:#e0a9b2; --pink-soft:#4a3644; --gold:#e0b878;
+          --btn:#8a7394; --btn-ink:#fff8f2;
+          --shadow:0 10px 28px rgba(0,0,0,.35);
+          color-scheme: dark;
+        }
+      }
+      html,body{ margin:0; padding:0; }
+      body{
+        font-family:"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
+        background:
+          radial-gradient(600px 300px at 15% -5%, rgba(227,167,173,.20), transparent 60%),
+          radial-gradient(700px 340px at 90% 0%, rgba(165,131,168,.18), transparent 60%),
+          var(--bg);
+        color:var(--ink);
+        font-size:15px; line-height:1.65;
+      }
+      .app{ max-width:520px; margin:0 auto; min-height:100dvh; position:relative; background:transparent; }
+      @media (min-width:560px){
+        .app{ border-left:1px solid var(--line); border-right:1px solid var(--line); background:color-mix(in srgb, var(--bg) 82%, transparent); }
+      }
+      h1,h2,h3{ margin:0; font-weight:800; letter-spacing:.02em; }
+      p{ margin:0; }
+      button{ font-family:inherit; cursor:pointer; border:none; background:none; color:inherit; }
+      input{ font-family:inherit; }
+
+      /* ---------- 共通 ---------- */
+      .view{ display:none; padding:18px 16px 110px; animation:fadein .35s ease; }
+      .view.active{ display:block; }
+      @keyframes fadein{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:none;} }
+      @media (prefers-reduced-motion: reduce){ .view{ animation:none; } }
+      .card{ background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); }
+      .chip{ display:inline-flex; align-items:center; gap:5px; background:var(--card2); border:1px solid var(--line); border-radius:999px; padding:3px 11px; font-size:12px; font-weight:700; color:var(--ink2); }
+      .sec-title{ font-size:17px; display:flex; align-items:center; gap:8px; margin:22px 2px 10px; }
+      .sec-title:first-child{ margin-top:2px; }
+      .sec-title .dot{ width:9px; height:9px; border-radius:50%; background:var(--pink); flex:none; }
+      .primary-btn{
+        display:flex; align-items:center; justify-content:center; gap:8px; width:100%;
+        background:var(--btn); color:var(--btn-ink); font-weight:800; font-size:16px;
+        border-radius:999px; padding:14px 18px; min-height:52px; box-shadow:0 8px 20px rgba(96,74,86,.25);
+        transition:transform .15s ease, filter .15s ease;
+      }
+      .primary-btn:active{ transform:scale(.98); }
+      .ghost-btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:6px;
+        background:var(--card); border:1.5px solid var(--line); color:var(--ink2);
+        font-weight:700; font-size:13px; border-radius:999px; padding:8px 14px; min-height:38px;
+      }
+      .ghost-btn.on{ border-color:var(--accent); color:var(--accent-deep); background:var(--pink-soft); }
+      .toast{
+        position:fixed; left:50%; bottom:96px; transform:translate(-50%, 20px); z-index:90;
+        background:var(--ink); color:var(--bg); font-weight:700; font-size:13.5px;
+        padding:11px 18px; border-radius:999px; box-shadow:var(--shadow);
+        opacity:0; pointer-events:none; transition:all .3s ease; max-width:88vw; text-align:center;
+      }
+      .toast.show{ opacity:1; transform:translate(-50%,0); }
+
+      /* ---------- ドア画面 ---------- */
+      #screen-door{ padding-top:22px; }
+      .door-head{ text-align:center; margin-bottom:14px; }
+      .door-head .house-name{ font-size:26px; font-weight:800; }
+      .door-head .house-name span{ color:var(--accent-deep); }
+      .door-head p{ color:var(--sub); font-size:13px; font-weight:500; margin-top:2px; }
+      .setup-card{ padding:16px; display:flex; gap:14px; align-items:stretch; }
+      .setup-left{ flex:1; min-width:0; }
+      .setup-label{ font-size:12px; font-weight:800; color:var(--sub); letter-spacing:.08em; margin:10px 0 6px; }
+      .setup-label:first-child{ margin-top:0; }
+      .stage-row{ display:flex; gap:7px; }
+      .stage-btn{
+        flex:1; border:1.5px solid var(--line); background:var(--card2); border-radius:14px;
+        padding:9px 2px 7px; font-weight:800; font-size:13.5px; color:var(--ink2); min-height:52px;
+        display:flex; flex-direction:column; align-items:center; gap:1px; line-height:1.3;
+      }
+      .stage-btn small{ font-size:10.5px; font-weight:500; color:var(--sub); }
+      .stage-btn.sel{ border-color:var(--accent); background:var(--pink-soft); color:var(--accent-deep); }
+      .stage-btn.sel small{ color:var(--accent-deep); }
+      .name-input{
+        width:100%; border:1.5px solid var(--line); background:var(--card2); color:var(--ink);
+        border-radius:12px; padding:10px 12px; font-size:15px; font-weight:700; outline:none;
+      }
+      .name-input:focus{ border-color:var(--accent); }
+      .hair-row{ display:flex; gap:9px; }
+      .hair-dot{ width:36px; height:36px; border-radius:50%; border:3px solid transparent; padding:0; flex:none; box-shadow:inset 0 -4px 7px rgba(0,0,0,.18); }
+      .hair-dot.sel{ border-color:var(--accent); }
+      .setup-avatar{ width:104px; flex:none; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; background:linear-gradient(180deg, var(--bg-soft), var(--card2)); border-radius:16px; padding:8px 4px 4px; }
+      .setup-avatar .av{ width:88px; }
+      .setup-avatar .outfit-name{ font-size:11px; font-weight:700; color:var(--sub); text-align:center; line-height:1.4; padding-bottom:4px; }
+
+      .door-scene{
+        margin-top:16px; border-radius:24px; overflow:hidden; position:relative;
+        background:linear-gradient(180deg,#efe7dd 0%, #e9dccd 55%, #dcc7ae 100%);
+        border:1px solid var(--line); box-shadow:var(--shadow);
+        height:330px; display:flex; align-items:flex-end; justify-content:center;
+        perspective:900px;
+      }
+      @media (prefers-color-scheme: dark){ .door-scene{ background:linear-gradient(180deg,#4a4038 0%, #413830 55%, #372e28 100%); } }
+      .door-glow{ position:absolute; bottom:26px; left:50%; transform:translateX(-50%); width:150px; height:262px; background:radial-gradient(ellipse at center, #ffe9bd 0%, #ffd98f 45%, rgba(255,217,143,0) 75%); opacity:0; transition:opacity .8s ease .25s; }
+      .door-frame{ position:relative; width:158px; height:272px; margin-bottom:26px; background:#8a6f57; border-radius:10px 10px 4px 4px; padding:7px; box-shadow:0 14px 30px rgba(70,50,35,.35); }
+      .door-panel{
+        position:relative; width:100%; height:100%; border-radius:6px 6px 2px 2px;
+        background:linear-gradient(160deg,#b08a63, #9a744f 60%, #8a6745);
+        transform-origin:left center; transition:transform 1s cubic-bezier(.6,.05,.3,1);
+        box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);
+      }
+      .door-panel::before,.door-panel::after{
+        content:""; position:absolute; left:16px; right:16px; border:2px solid rgba(70,48,28,.35); border-radius:6px;
+      }
+      .door-panel::before{ top:18px; height:96px; }
+      .door-panel::after{ bottom:18px; height:104px; }
+      .door-knob{ position:absolute; right:12px; top:52%; width:15px; height:15px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffe9a8, #c9973f 70%); box-shadow:0 2px 5px rgba(0,0,0,.35); z-index:2; }
+      .door-mail{ position:absolute; top:128px; left:50%; transform:translateX(-50%); width:74px; height:10px; border-radius:5px; background:rgba(70,48,28,.4); z-index:2; }
+      .door-scene.open .door-panel{ transform:rotateY(-72deg); }
+      .door-scene.open .door-glow{ opacity:1; }
+      .door-mat{ position:absolute; bottom:8px; left:50%; transform:translateX(-50%); background:#a583a8; color:#fff; font-size:11px; font-weight:800; letter-spacing:.25em; padding:4px 18px 4px 22px; border-radius:6px; }
+      .door-hint{ text-align:center; color:var(--sub); font-size:12.5px; font-weight:500; margin:10px 0 14px; }
+      .flow-mini{ display:flex; align-items:center; justify-content:center; gap:8px; margin-top:16px; color:var(--sub); font-size:11.5px; font-weight:700; flex-wrap:wrap; }
+      .flow-mini .arr{ opacity:.55; }
+
+      /* ---------- ホーム ---------- */
+      .home-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px; }
+      .home-head .greet{ font-size:21px; }
+      .home-head .greet small{ display:block; font-size:12.5px; color:var(--sub); font-weight:500; margin-top:1px; }
+      .head-btns{ display:flex; gap:7px; flex:none; }
+      .icon-btn{ width:42px; height:42px; border-radius:50%; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; justify-content:center; font-size:17px; box-shadow:var(--shadow); position:relative; }
+      .icon-btn .badge{ position:absolute; top:-3px; right:-3px; background:#e0655f; color:#fff; font-size:10px; font-weight:800; min-width:18px; height:18px; border-radius:9px; display:flex; align-items:center; justify-content:center; padding:0 4px; }
+
+      .push-card{
+        display:none; align-items:center; gap:11px; background:var(--card); border:1px solid var(--line);
+        border-radius:18px; padding:12px 14px; box-shadow:var(--shadow); margin-bottom:12px;
+      }
+      .push-card.show{ display:flex; animation:fadein .4s ease; }
+      .push-card .app-ic{ width:42px; height:42px; border-radius:12px; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-size:19px; flex:none; }
+      .push-card .tx{ flex:1; min-width:0; font-size:13px; line-height:1.45; }
+      .push-card .tx b{ font-size:13.5px; }
+      .push-card .tx .when{ color:var(--sub); font-size:11px; float:right; font-weight:700; }
+      .push-card .join{ background:var(--btn); color:var(--btn-ink); font-weight:800; font-size:12.5px; border-radius:999px; padding:8px 13px; flex:none; min-height:38px; }
+
+      /* リビングルーム */
+      .room{
+        position:relative; border-radius:24px; overflow:hidden; height:342px;
+        border:1px solid rgba(120,90,80,.18); box-shadow:var(--shadow);
+        background:linear-gradient(180deg, var(--wall) 0 62%, var(--floor) 62% 100%);
+        --wall:#e9ded2; --floor:#c9a582; --sofa:#ddd3c8; --accent-room:#a583a8;
+        transition:background .5s ease;
+      }
+      .room[data-theme="cafe"]{ --wall:#efe3d3; --floor:#b98d63; --sofa:#c8a582; --accent-room:#a4713d; }
+      .room[data-theme="modern"]{ --wall:#d8dce2; --floor:#9aa0ab; --sofa:#5d6470; --accent-room:#3f4652; }
+      .room[data-theme="game"]{ --wall:#3c3a55; --floor:#2c2a40; --sofa:#565073; --accent-room:#8f7fd4; }
+      .room[data-theme="korean"]{ --wall:#f6ecec; --floor:#e3cdb4; --sofa:#f3e6e2; --accent-room:#d99aa4; }
+      .room[data-theme="washitsu"]{ --wall:#e7dfc8; --floor:#b7a06b; --sofa:#a8b18a; --accent-room:#77875a; }
+      .room .rug{ position:absolute; left:50%; bottom:16px; transform:translateX(-50%); width:76%; height:64px; border-radius:50%; background:rgba(255,252,247,.5); border:2px dashed rgba(150,120,100,.25); }
+      .room[data-theme="game"] .rug{ background:rgba(140,120,220,.25); }
+      .room-window{ position:absolute; top:22px; left:50%; transform:translateX(-50%); width:64%; height:128px; border-radius:12px; background:linear-gradient(180deg,#f7b98a 0%, #e88ca0 45%, #7d6a9e 100%); border:6px solid rgba(255,255,255,.75); box-shadow:0 6px 18px rgba(90,60,60,.2); overflow:hidden; }
+      .room[data-theme="game"] .room-window{ background:linear-gradient(180deg,#2c2a4a,#4a3a6e 60%,#6e4a7e); }
+      .room-window .city{ position:absolute; bottom:0; left:0; right:0; height:38px; background:rgba(70,50,80,.55); clip-path:polygon(0 100%,0 45%,8% 45%,8% 20%,16% 20%,16% 55%,26% 55%,26% 30%,36% 30%,36% 60%,48% 60%,48% 15%,58% 15%,58% 50%,70% 50%,70% 28%,80% 28%,80% 58%,90% 58%,90% 38%,100% 38%,100% 100%); }
+      .room-window .bar-v{ position:absolute; top:0; bottom:0; left:50%; width:5px; background:rgba(255,255,255,.75); }
+      .room-window .bar-h{ position:absolute; left:0; right:0; top:46%; height:5px; background:rgba(255,255,255,.75); }
+      .room-lamp{ position:absolute; top:0; left:50%; transform:translateX(-50%); width:2px; height:26px; background:rgba(90,70,60,.4); }
+      .room-lamp::after{ content:""; position:absolute; top:24px; left:50%; transform:translateX(-50%); width:44px; height:26px; background:radial-gradient(ellipse at 50% 0%, #ffe9b8, #f5c86e); border-radius:0 0 24px 24px; box-shadow:0 8px 26px rgba(255,205,110,.65); }
+      .room .tvset{ position:absolute; left:14px; top:96px; width:104px; }
+      .room .tv{ height:64px; border-radius:8px; background:linear-gradient(135deg,#57b6e8,#7ed491 55%,#f7d154); border:4px solid #3c3630; overflow:hidden; position:relative; }
+      .room .tv::after{ content:"🏎️💨"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:21px; }
+      .room .tvstand{ height:10px; background:#8a6f57; border-radius:3px; margin-top:3px; }
+      .room .sofa{ position:absolute; left:50%; bottom:56px; transform:translateX(-50%); width:212px; height:64px; background:var(--sofa); border-radius:18px 18px 10px 10px; box-shadow:inset 0 -10px 0 rgba(0,0,0,.07), 0 8px 16px rgba(80,55,45,.18); }
+      .room .sofa::before{ content:""; position:absolute; top:-14px; left:8px; right:8px; height:30px; background:var(--sofa); border-radius:16px; box-shadow:inset 0 -6px 0 rgba(0,0,0,.05); }
+      .room .sofa::after{ content:""; position:absolute; top:16px; bottom:8px; left:50%; width:2px; background:rgba(0,0,0,.08); }
+      .room .table{ position:absolute; left:50%; bottom:30px; transform:translateX(-50%); width:118px; height:15px; background:#a67c52; border-radius:8px; box-shadow:0 5px 0 #86603d; }
+      .room .table .snack{ position:absolute; top:-17px; left:50%; transform:translateX(-50%); font-size:15px; white-space:nowrap; }
+      .room .plant{ position:absolute; right:16px; bottom:52px; font-size:34px; filter:drop-shadow(0 4px 4px rgba(0,0,0,.15)); }
+      .room .shelf{ position:absolute; right:12px; top:34px; font-size:25px; opacity:.92; }
+      .room .beanbag{ position:absolute; right:34px; bottom:24px; width:58px; height:34px; background:var(--accent-room); opacity:.55; border-radius:50% 50% 42% 42%; }
+      .room .garland{ position:absolute; top:8px; left:0; right:0; text-align:center; font-size:13px; letter-spacing:6px; opacity:0; transition:opacity .4s; }
+      .room[data-theme="korean"] .garland{ opacity:1; }
+      .room .disco{ position:absolute; top:6px; left:50%; transform:translateX(-50%); font-size:30px; opacity:0; transition:opacity .4s; z-index:5; }
+      .room.party .disco{ opacity:1; animation:spin 5s linear infinite; }
+      @keyframes spin{ to{ transform:translateX(-50%) rotate(360deg); } }
+      .room .party-light{ position:absolute; inset:0; opacity:0; pointer-events:none; background:
+        radial-gradient(120px 120px at 18% 30%, rgba(255,110,160,.4), transparent 70%),
+        radial-gradient(120px 120px at 82% 26%, rgba(110,180,255,.4), transparent 70%),
+        radial-gradient(140px 140px at 55% 65%, rgba(255,220,110,.35), transparent 70%); }
+      .room.party .party-light{ opacity:1; animation:partyflash 1.1s ease-in-out infinite alternate; }
+      @keyframes partyflash{ from{ filter:hue-rotate(0deg);} to{ filter:hue-rotate(50deg);} }
+      @media (prefers-reduced-motion: reduce){ .room.party .disco,.room.party .party-light{ animation:none; } }
+      .room .floor-note{ position:absolute; top:10px; left:12px; z-index:6; }
+      .room .mates{ position:absolute; left:0; right:0; bottom:6px; height:172px; }
+      .mate{ position:absolute; bottom:0; width:86px; text-align:center; }
+      .mate .av{ width:100%; }
+      .mate .mname{ font-size:10.5px; font-weight:800; background:rgba(255,251,246,.88); color:#5a4c46; border-radius:999px; padding:1px 8px; display:inline-block; margin-top:-8px; position:relative; }
+      .mate.you .mname{ background:var(--accent); color:#fff; }
+      .room.party .mate .av{ animation:bounce .55s ease-in-out infinite alternate; }
+      .room.party .mate:nth-child(2) .av{ animation-delay:.14s; } .room.party .mate:nth-child(3) .av{ animation-delay:.28s; } .room.party .mate:nth-child(4) .av{ animation-delay:.42s; }
+      @keyframes bounce{ from{ transform:translateY(0);} to{ transform:translateY(-9px);} }
+      @media (prefers-reduced-motion: reduce){ .room.party .mate .av{ animation:none; } }
+      .bubble{
+        position:absolute; bottom:158px; transform:translateX(-50%); z-index:7;
+        background:#fffdf9; color:#5a4c46; font-size:11.5px; font-weight:700; line-height:1.4;
+        padding:6px 11px; border-radius:14px; box-shadow:0 5px 14px rgba(90,60,60,.18);
+        max-width:150px; text-align:center; transition:opacity .3s;
+      }
+      .bubble::after{ content:""; position:absolute; bottom:-5px; left:50%; transform:translateX(-50%); border:6px solid transparent; border-top-color:#fffdf9; border-bottom:none; }
+      .bubble.hide{ opacity:0; }
+
+      .quick-row{ display:flex; gap:8px; margin-top:14px; }
+      .quick{
+        flex:1; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:var(--shadow);
+        padding:10px 2px 8px; display:flex; flex-direction:column; align-items:center; gap:2px;
+        font-size:11.5px; font-weight:800; color:var(--ink2); min-height:64px; justify-content:center;
+      }
+      .quick .qi{ font-size:21px; line-height:1.2; }
+      .quick:active{ transform:scale(.97); }
+
+      .member-list{ display:flex; flex-direction:column; gap:8px; }
+      .member{ display:flex; align-items:center; gap:11px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:9px 13px; }
+      .member .face{ width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:19px; flex:none; color:#fff; font-weight:800; }
+      .member .mi{ flex:1; min-width:0; }
+      .member .mi b{ font-size:14px; }
+      .member .mi small{ display:block; color:var(--sub); font-size:11.5px; font-weight:500; }
+      .status-dot{ font-size:11px; font-weight:800; color:#5da271; white-space:nowrap; }
+      .status-dot.away{ color:var(--sub); }
+
+      /* ---------- チャット ---------- */
+      .chat-box{ display:flex; flex-direction:column; gap:10px; padding:16px 14px; min-height:340px; }
+      .msg{ display:flex; gap:8px; align-items:flex-end; max-width:88%; }
+      .msg .face{ width:34px; height:34px; border-radius:50%; flex:none; display:flex; align-items:center; justify-content:center; font-size:15px; color:#fff; font-weight:800; }
+      .msg .col{ min-width:0; }
+      .msg .who{ font-size:10.5px; font-weight:700; color:var(--sub); margin:0 0 2px 3px; }
+      .msg .bal{ background:var(--card2); border:1px solid var(--line); padding:8px 12px; border-radius:16px 16px 16px 5px; font-size:14px; font-weight:500; word-break:break-word; }
+      .msg.me{ align-self:flex-end; flex-direction:row-reverse; }
+      .msg.me .bal{ background:var(--accent); color:#fff; border-color:transparent; border-radius:16px 16px 5px 16px; }
+      .typing .bal{ color:var(--sub); letter-spacing:2px; }
+      .stamp-row{ display:flex; gap:7px; margin-top:12px; flex-wrap:wrap; }
+      .stamp-btn{ background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:7px 13px; font-size:13px; font-weight:700; min-height:38px; }
+      .stamp-btn:active{ background:var(--pink-soft); }
+      .chat-form{ display:flex; gap:8px; margin-top:12px; }
+      .chat-form input{ flex:1; border:1.5px solid var(--line); background:var(--card); color:var(--ink); border-radius:999px; padding:11px 16px; font-size:14.5px; outline:none; min-width:0; }
+      .chat-form input:focus{ border-color:var(--accent); }
+      .send-btn{ width:48px; height:48px; border-radius:50%; background:var(--btn); color:#fff; font-size:18px; flex:none; display:flex; align-items:center; justify-content:center; }
+
+      /* ---------- クローゼット ---------- */
+      .closet-stage{ padding:18px 14px 8px; display:flex; flex-direction:column; align-items:center; background:radial-gradient(240px 240px at 50% 42%, var(--bg-soft), transparent 70%), var(--card); }
+      .closet-stage .av{ width:168px; }
+      .closet-stage .wearing{ margin-top:2px; }
+      .closet-tabs{ display:flex; gap:7px; margin:14px 0 10px; }
+      .closet-tab{ flex:1; border-radius:999px; border:1.5px solid var(--line); background:var(--card); font-weight:800; font-size:13.5px; padding:9px 4px; color:var(--ink2); min-height:42px; }
+      .closet-tab.sel{ background:var(--btn); color:var(--btn-ink); border-color:transparent; }
+      .item-grid{ display:grid; grid-template-columns:1fr 1fr; gap:9px; }
+      .item-btn{ display:flex; align-items:center; gap:10px; background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:11px 12px; text-align:left; min-height:56px; }
+      .item-btn.sel{ border-color:var(--accent); background:var(--pink-soft); }
+      .item-btn .sw{ width:30px; height:30px; border-radius:10px; flex:none; box-shadow:inset 0 -4px 6px rgba(0,0,0,.15); border:1px solid rgba(0,0,0,.08); }
+      .item-btn b{ font-size:13.5px; display:block; line-height:1.35; }
+      .item-btn small{ color:var(--sub); font-size:11px; font-weight:500; }
+
+      /* ---------- 模様替え ---------- */
+      .mini-room-wrap .room{ height:238px; }
+      .mini-room-wrap .room .mates{ display:none; }
+      .mini-room-wrap .room-window{ height:92px; top:16px; }
+      .mini-room-wrap .room .tvset{ top:64px; transform:scale(.8); transform-origin:top left; }
+      .theme-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+      .theme-btn{ border:1.5px solid var(--line); background:var(--card); border-radius:16px; padding:8px 6px 7px; font-weight:800; font-size:12.5px; color:var(--ink2); min-height:76px; }
+      .theme-btn .tsw{ height:34px; border-radius:10px; margin-bottom:6px; }
+      .theme-btn.sel{ border-color:var(--accent); background:var(--pink-soft); color:var(--accent-deep); }
+      .furn-list{ display:flex; flex-direction:column; gap:8px; }
+      .furn-btn{ display:flex; align-items:center; gap:11px; width:100%; background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:11px 14px; min-height:54px; text-align:left; }
+      .furn-btn .fi{ font-size:20px; }
+      .furn-btn b{ flex:1; font-size:14px; }
+      .furn-btn .pill{ font-size:11px; font-weight:800; border-radius:999px; padding:3px 11px; background:var(--card2); color:var(--sub); border:1px solid var(--line); }
+      .furn-btn.on .pill{ background:var(--accent); color:#fff; border-color:transparent; }
+
+      /* ---------- あそぶ ---------- */
+      .race-track{ padding:16px 14px; }
+      .race-row{ display:flex; align-items:center; gap:9px; margin-bottom:11px; }
+      .race-row .face{ width:32px; height:32px; border-radius:50%; color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; font-weight:800; flex:none; }
+      .race-row .bar{ flex:1; height:16px; background:var(--card2); border:1px solid var(--line); border-radius:999px; overflow:hidden; }
+      .race-row .fill{ height:100%; width:0%; border-radius:999px; transition:width .18s ease; }
+      .race-row .pct{ font-size:11.5px; font-weight:800; color:var(--sub); width:36px; text-align:right; }
+      .race-result{ text-align:center; font-weight:800; font-size:15px; min-height:26px; margin:6px 0 10px; }
+      .invite-list{ display:flex; flex-direction:column; gap:8px; }
+
+      /* ---------- 下部ナビ ---------- */
+      .tabbar{
+        position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:min(520px,100%); z-index:80;
+        background:color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter:blur(10px);
+        border-top:1px solid var(--line); display:none;
+        padding:6px 8px calc(8px + env(safe-area-inset-bottom));
+      }
+      .tabbar.show{ display:flex; }
+      .tab{ flex:1; display:flex; flex-direction:column; align-items:center; gap:1px; padding:7px 2px 5px; border-radius:14px; font-size:10.5px; font-weight:800; color:var(--sub); min-height:52px; justify-content:center; }
+      .tab .ti{ font-size:20px; line-height:1.15; }
+      .tab.sel{ color:var(--accent-deep); background:var(--pink-soft); }
+
+      /* ---------- 接続設定 ---------- */
+      .conn-chip{ display:flex; align-items:center; gap:7px; margin-bottom:12px; font-size:12px; font-weight:800; color:var(--ink2); background:var(--card); border:1px solid var(--line); border-radius:999px; padding:7px 13px; width:fit-content; max-width:100%; }
+      .conn-chip .cdot{ width:9px; height:9px; border-radius:50%; background:#c9b8a8; flex:none; }
+      .conn-chip.online .cdot{ background:#5da271; box-shadow:0 0 0 4px rgba(93,162,113,.18); }
+      .conn-chip.error .cdot{ background:#d97b6c; }
+      .set-field{ margin-bottom:13px; }
+      .set-field label{ display:block; font-size:12px; font-weight:800; color:var(--sub); letter-spacing:.06em; margin-bottom:5px; }
+      .set-field input{
+        width:100%; border:1.5px solid var(--line); background:var(--card2); color:var(--ink);
+        border-radius:12px; padding:11px 13px; font-size:14px; font-weight:500; outline:none;
+      }
+      .set-field input:focus{ border-color:var(--accent); }
+      .set-field .hint{ font-size:11.5px; color:var(--sub); font-weight:500; margin-top:4px; }
+      .set-note{ background:var(--pink-soft); border-radius:14px; padding:12px 14px; font-size:12.5px; font-weight:500; color:var(--ink2); line-height:1.7; }
+      .set-note b{ color:var(--accent-deep); }
+      .code-example{ font-family:ui-monospace, monospace; font-size:11.5px; background:var(--card2); border:1px dashed var(--line); border-radius:12px; padding:10px 12px; word-break:break-all; color:var(--ink2); line-height:1.7; }
+      .msg.system{ align-self:center; max-width:92%; }
+      .msg.system .bal{ background:transparent; border:none; color:var(--sub); font-size:11.5px; font-weight:700; text-align:center; padding:2px 8px; }
+      .roomcode-big{ font-size:22px; font-weight:800; letter-spacing:.12em; text-align:center; background:var(--card2); border:1.5px dashed var(--accent); border-radius:14px; padding:12px 8px; color:var(--accent-deep); word-break:break-all; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+
+      <!-- ======== ドア画面 ======== -->
+      <section class="view active" id="screen-door">
+        <div class="door-head">
+          <div class="house-name">シェア<span>ハウス</span></div>
+          <p>放課後、みんなが帰ってくる場所</p>
+        </div>
+
+        <div class="card setup-card">
+          <div class="setup-left">
+            <div class="setup-label">あなたは？</div>
+            <div class="stage-row" id="stageRow">
+              <button class="stage-btn" data-stage="middle">中学生<small>制服スタート</small></button>
+              <button class="stage-btn sel" data-stage="high">高校生<small>制服スタート</small></button>
+              <button class="stage-btn" data-stage="univ">大学生<small>私服スタート</small></button>
+            </div>
+            <div class="setup-label">なまえ</div>
+            <input class="name-input" id="nameInput" type="text" maxlength="8" placeholder="なまえを入れてね" autocomplete="off" />
+            <div class="setup-label">髪の色</div>
+            <div class="hair-row" id="hairRow">
+              <button class="hair-dot sel" data-hair="#6b4a3a" style="background:#6b4a3a" aria-label="ブラウン"></button>
+              <button class="hair-dot" data-hair="#3a2c26" style="background:#3a2c26" aria-label="こげ茶"></button>
+              <button class="hair-dot" data-hair="#2e2a30" style="background:#2e2a30" aria-label="ブラック"></button>
+              <button class="hair-dot" data-hair="#c9a876" style="background:#c9a876" aria-label="ハニーブロンド"></button>
+              <button class="hair-dot" data-hair="#9a8fa8" style="background:#9a8fa8" aria-label="アッシュラベンダー"></button>
+            </div>
+          </div>
+          <div class="setup-avatar">
+            <div class="av" id="doorAvatar"></div>
+            <div class="outfit-name" id="doorOutfitName">制服でスタート</div>
+          </div>
+        </div>
+
+        <div class="door-scene" id="doorScene">
+          <div class="door-glow"></div>
+          <div class="door-frame">
+            <div class="door-panel">
+              <div class="door-mail"></div>
+              <div class="door-knob"></div>
+            </div>
+          </div>
+          <div class="door-mat">WELCOME</div>
+        </div>
+        <p class="door-hint">ドアの向こうでは、ルームメイトが待ってるよ</p>
+        <button class="primary-btn" id="enterBtn">🚪 ドアを開けて入る</button>
+        <div style="text-align:center; margin-top:12px;">
+          <button class="ghost-btn" id="doorSettingsBtn">⚙️ 友達とつながる設定（任意）</button>
+        </div>
+
+        <div class="flow-mini">
+          <span>初期アバターを作る</span><span class="arr">›</span>
+          <span>ドアを開ける</span><span class="arr">›</span>
+          <span>みんなとおしゃべり</span><span class="arr">›</span>
+          <span>着せ替え・模様替え</span>
+        </div>
+      </section>
+
+      <!-- ======== ホーム ======== -->
+      <section class="view" id="screen-home">
+        <div class="home-head">
+          <div class="greet"><span id="greetText">おかえりなさい！</span><small id="greetSub">みんなのリビング ・ 4人が在宅中</small></div>
+          <div class="head-btns">
+            <button class="icon-btn" id="bellBtn" aria-label="通知">🔔<span class="badge" id="bellBadge">1</span></button>
+            <button class="icon-btn" id="settingsBtn" aria-label="接続設定">⚙️</button>
+            <button class="icon-btn" id="exitBtn" aria-label="玄関に戻る">🚪</button>
+          </div>
+        </div>
+
+        <div class="conn-chip" id="connChip"><span class="cdot"></span><span id="connChipText">ローカルモード（この端末だけで遊べます）</span></div>
+
+        <div class="push-card" id="pushCard">
+          <div class="app-ic">⌂</div>
+          <div class="tx"><span class="when">今</span><b>シェアハウス</b><br />るなちゃんがルームに来ました！</div>
+          <button class="join" id="pushJoin">迎える</button>
+        </div>
+
+        <div id="homeRoom"></div>
+
+        <div class="quick-row">
+          <button class="quick" data-goto="chat"><span class="qi">💬</span>チャット</button>
+          <button class="quick" data-goto="closet"><span class="qi">👗</span>着せ替え</button>
+          <button class="quick" data-goto="deco"><span class="qi">🛋️</span>模様替え</button>
+          <button class="quick" data-goto="play"><span class="qi">🎮</span>あそぶ</button>
+        </div>
+
+        <h2 class="sec-title"><span class="dot"></span>ルームメイト</h2>
+        <div class="member-list" id="memberList"></div>
+
+        <h2 class="sec-title"><span class="dot"></span>今日のリビング</h2>
+        <div class="card" style="padding:14px 16px;">
+          <p style="font-size:13.5px; color:var(--ink2); font-weight:500;">
+            夕方の光が入る時間帯。テレビではレースゲームの対戦待ち、テーブルの上にはみんなで分けるおやつ。
+            パーティーモードは「あそぶ」からつけられるよ。
+          </p>
+        </div>
+      </section>
+
+      <!-- ======== チャット ======== -->
+      <section class="view" id="screen-chat">
+        <h2 class="sec-title"><span class="dot"></span>みんなのチャット</h2>
+        <div class="card chat-box" id="chatBox"></div>
+        <div class="stamp-row" id="stampRow">
+          <button class="stamp-btn">(՞ ܸ. .ܸ՞)</button>
+          <button class="stamp-btn">( ᐢ. ̫ .ᐢ )</button>
+          <button class="stamp-btn">(ᐡᴗ ̫ ᴗᐡ)</button>
+          <button class="stamp-btn">૮ . ̫ . ა</button>
+          <button class="stamp-btn">やった〜！</button>
+          <button class="stamp-btn">おかえり〜</button>
+        </div>
+        <form class="chat-form" id="chatForm">
+          <input id="chatInput" type="text" maxlength="80" placeholder="メッセージを入力…" autocomplete="off" />
+          <button class="send-btn" type="submit" aria-label="送信">➤</button>
+        </form>
+      </section>
+
+      <!-- ======== クローゼット ======== -->
+      <section class="view" id="screen-closet">
+        <h2 class="sec-title"><span class="dot"></span>クローゼット</h2>
+        <div class="card closet-stage">
+          <div class="av" id="closetAvatar"></div>
+          <div class="wearing"><span class="chip" id="wearingChip">制服コーデ</span></div>
+        </div>
+        <div class="closet-tabs" id="closetTabs">
+          <button class="closet-tab sel" data-cat="top">トップス</button>
+          <button class="closet-tab" data-cat="bottom">ボトムス</button>
+          <button class="closet-tab" data-cat="shoes">くつ・くつ下</button>
+        </div>
+        <div class="item-grid" id="itemGrid"></div>
+        <p style="margin-top:12px; font-size:12.5px; color:var(--sub); font-weight:500;">着替えた姿はリビングにもすぐ反映されるよ。</p>
+      </section>
+
+      <!-- ======== 模様替え ======== -->
+      <section class="view" id="screen-deco">
+        <h2 class="sec-title"><span class="dot"></span>お部屋の模様替え</h2>
+        <div class="mini-room-wrap" id="decoRoom"></div>
+        <h3 class="sec-title" style="font-size:15px;"><span class="dot"></span>部屋タイプ</h3>
+        <div class="theme-grid" id="themeGrid"></div>
+        <h3 class="sec-title" style="font-size:15px;"><span class="dot"></span>家具を出す・しまう</h3>
+        <div class="furn-list" id="furnList"></div>
+      </section>
+
+      <!-- ======== あそぶ ======== -->
+      <section class="view" id="screen-play">
+        <h2 class="sec-title"><span class="dot"></span>みんなであそぶ</h2>
+        <div class="card" style="padding:16px;">
+          <h3 style="font-size:15px; margin-bottom:4px;">🎉 パーティーモード</h3>
+          <p style="font-size:13px; color:var(--ink2); font-weight:500; margin-bottom:12px;">ミラーボールとライトでリビングがダンスフロアに。みんなノリノリになるよ。</p>
+          <button class="primary-btn" id="partyBtn">パーティーを始める</button>
+        </div>
+
+        <h2 class="sec-title"><span class="dot"></span>ミニゲーム「おやつダッシュ」</h2>
+        <div class="card race-track">
+          <p style="font-size:13px; color:var(--ink2); font-weight:500; margin-bottom:12px;">テーブルのおやつまでダッシュ！「ダッシュ！」を連打して、ルームメイトより先にゴールしよう。</p>
+          <div id="raceRows"></div>
+          <div class="race-result" id="raceResult">スタートボタンを押してね</div>
+          <div style="display:flex; gap:8px;">
+            <button class="ghost-btn" id="raceStart" style="flex:1; min-height:48px; font-size:14px;">▶ スタート</button>
+            <button class="primary-btn" id="raceTap" style="flex:1.4; min-height:48px; padding:10px;" disabled>ダッシュ！</button>
+          </div>
+        </div>
+
+        <h2 class="sec-title"><span class="dot"></span>友達を招待</h2>
+        <div class="card" style="padding:16px; margin-bottom:10px;">
+          <h3 style="font-size:15px; margin-bottom:4px;">🏠 同じルームに入る（オンライン）</h3>
+          <p style="font-size:13px; color:var(--ink2); font-weight:500; margin-bottom:10px;">友達に下のルームコードを直接伝えて、友達のスマホでも同じコードを設定してもらうと、同じルームでチャットと在室が同期します。共有リンクは作りません。</p>
+          <div class="roomcode-big" id="roomCodeBig">未設定</div>
+          <div style="text-align:center; margin-top:11px;">
+            <button class="ghost-btn" id="playSettingsBtn">⚙️ 接続設定を開く</button>
+          </div>
+        </div>
+        <div class="invite-list" id="inviteList"></div>
+        <p style="margin-top:10px; font-size:12.5px; color:var(--sub); font-weight:500;">招待すると通知が届いて、新しい友達もルームに来られるようになるよ。</p>
+      </section>
+
+      <!-- ======== 接続設定 ======== -->
+      <section class="view" id="screen-settings">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+          <button class="ghost-btn" id="settingsBack">← もどる</button>
+          <h2 style="font-size:18px;">接続設定</h2>
+        </div>
+        <p style="font-size:13px; color:var(--ink2); font-weight:500; margin-bottom:14px;">
+          友達のスマホとリアルタイムでつながるための設定です。未設定でも、ドア演出・アバター・着せ替え・模様替え・ローカルチャットは全部遊べます（ローカルモード）。
+        </p>
+
+        <div class="card" style="padding:16px;">
+          <div class="set-field">
+            <label for="setUrl">接続先URL（Supabase プロジェクトURL）</label>
+            <input id="setUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="off" spellcheck="false" />
+            <p class="hint">例はダミーです。自分のプロジェクトのURLを貼ってください。</p>
+          </div>
+          <div class="set-field">
+            <label for="setKey">APIキー（anon key）</label>
+            <input id="setKey" type="password" placeholder="ここに anon key を貼り付け" autocomplete="off" spellcheck="false" />
+            <p class="hint">Supabase の Project Settings → API にある「anon public」キーを使います。service_role キーは絶対に使わないでください。</p>
+          </div>
+          <div class="set-field">
+            <label for="setRoom">ルームコード（友達との合言葉）</label>
+            <input id="setRoom" type="text" maxlength="24" placeholder="例：sakura-1234" autocomplete="off" spellcheck="false" />
+            <p class="hint">同じコードを入れた人同士だけが同じルームに入ります。</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="ghost-btn" id="genRoomBtn" style="min-height:44px;">🎲 コードを作る</button>
+            <button class="ghost-btn" id="toggleKeyBtn" style="min-height:44px;">キーを表示／隠す</button>
+          </div>
+          <p id="connStatus" style="font-size:13px; font-weight:800; margin:14px 0 10px; color:var(--ink2);">状態：ローカルモード</p>
+          <button class="primary-btn" id="connectBtn">保存して接続する</button>
+          <div style="display:flex; gap:8px; margin-top:9px;">
+            <button class="ghost-btn" id="disconnectBtn" style="flex:1; min-height:44px;">切断する</button>
+            <button class="ghost-btn" id="clearSettingsBtn" style="flex:1; min-height:44px;">設定を消す</button>
+          </div>
+        </div>
+
+        <div class="set-note" style="margin-top:14px;">
+          <b>キーはコードやGitHubに保存されません。</b><br />
+          ここで入力したURLとキーは、この端末のブラウザ内にだけ保存されます。ページのコードには実キーを一切入れていません。「設定を消す」を押すとブラウザ内の保存も消えます。<br />
+          この試作は非公開用で、共有リンクは作りません。ルームコードは友達に直接伝えてください。
+        </div>
+
+        <h3 class="sec-title" style="font-size:15px;"><span class="dot"></span>つなぎ方（Supabase の場合）</h3>
+        <div class="card" style="padding:14px 16px; font-size:13px; color:var(--ink2); font-weight:500; line-height:1.8;">
+          <p>1. Supabase で無料プロジェクトを作る</p>
+          <p>2. Project Settings → API で「Project URL」と「anon public」キーをコピー</p>
+          <p>3. 上の欄に貼って、友達と決めたルームコードを入れる</p>
+          <p>4. 友達のスマホでも同じURL・キー・コードを設定する</p>
+          <p style="margin-top:8px;">チャット同期・在室表示は Realtime（Broadcast / Presence）を使うので、テーブルの作成は不要です。</p>
+        </div>
+        <h3 class="sec-title" style="font-size:15px;"><span class="dot"></span>設定の表記例（ダミー）</h3>
+        <div class="code-example">
+          SUPABASE_URL=https://your-project.supabase.co<br />
+          SUPABASE_ANON_KEY=（ここに自分の anon key を入れる・実値は書かない）<br />
+          ROOM_CODE=sakura-1234
+        </div>
+      </section>
+
+      <!-- ======== 下部ナビ ======== -->
+      <nav class="tabbar" id="tabbar">
+        <button class="tab sel" data-goto="home"><span class="ti">⌂</span>ホーム</button>
+        <button class="tab" data-goto="chat"><span class="ti">💬</span>チャット</button>
+        <button class="tab" data-goto="closet"><span class="ti">👗</span>着せ替え</button>
+        <button class="tab" data-goto="deco"><span class="ti">🛋️</span>模様替え</button>
+        <button class="tab" data-goto="play"><span class="ti">🎮</span>あそぶ</button>
+      </nav>
+      <div class="toast" id="toast"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script>
+      /* ================= 状態 ================= */
+      var FRIENDS = [
+        { id:"runa",  name:"るな", color:"#c98ba6", hair:"#8a5a44", top:"#7d84a8", bottom:"#5d6478", shoes:"#4a3a30", status:"在宅中", doing:"ソファでごろごろ" },
+        { id:"mio",   name:"みお", color:"#a5b8d9", hair:"#d9c29a", top:"#f0e6da", bottom:"#8a97ad", shoes:"#6b4a3a", status:"在宅中", doing:"おやつを選んでる" },
+        { id:"sakura",name:"さくら", color:"#9dbb9a", hair:"#2e2a30", top:"#e8e2da", bottom:"#4a4550", shoes:"#3a3230", status:"ゲーム中", doing:"テレビでレース対戦" }
+      ];
+      var state = {
+        stage:"high", name:"", hair:"#6b4a3a",
+        top:"uniform", bottom:"plaid", shoes:"loafer",
+        theme:"simple", party:false,
+        furn:{ tv:true, sofa:true, table:true, plant:true, shelf:true, beanbag:true },
+        entered:false, pushShown:false
+      };
+      var TOPS = {
+        uniform:{ name:"制服ブレザー", sub:"学校の制服", color:"#5a5f78", accent:"#c0536b", style:"uniform" },
+        knit:{ name:"白ニット", sub:"ふわふわセーター", color:"#f3ecdf", accent:"#d9c9ae", style:"plain" },
+        hoodie:{ name:"ラベンダーパーカー", sub:"ゆるっと私服", color:"#c9bcd8", accent:"#a583a8", style:"plain" },
+        cafe:{ name:"カフェ風シャツ", sub:"エプロンコーデ", color:"#e8dcc8", accent:"#8a6745", style:"apron" },
+        cardigan:{ name:"もこもこカーデ", sub:"お部屋着", color:"#eec9cd", accent:"#d99aa4", style:"plain" },
+        sailor:{ name:"セーラー服", sub:"夏の制服", color:"#eef0f4", accent:"#5a6b9e", style:"sailor" }
+      };
+      var BOTTOMS = {
+        plaid:{ name:"チェックスカート", sub:"制服の定番", color:"#6d7182", plaid:true },
+        pleats:{ name:"黒プリーツスカート", sub:"シンプル", color:"#403c46", plaid:false },
+        denim:{ name:"デニムスカート", sub:"カジュアル", color:"#7d92b2", plaid:false },
+        pants:{ name:"ベージュパンツ", sub:"動きやすい", color:"#b49b78", plaid:false, pants:true },
+        pinksk:{ name:"ピンクスカート", sub:"ふんわり", color:"#e5b7bd", plaid:false }
+      };
+      var SHOES = {
+        loafer:{ name:"ローファー", sub:"ブラウン", color:"#5f4034", socks:"#f2ede4" },
+        sneaker:{ name:"白スニーカー", sub:"ルーズソックス", color:"#f4f1ec", socks:"#fbf8f2" },
+        boots:{ name:"ショートブーツ", sub:"こげ茶", color:"#7a4a38", socks:"#e8ddcb" },
+        ribbon:{ name:"リボンシューズ", sub:"黒・おめかし", color:"#38323c", socks:"#f6e8ea" }
+      };
+      var THEMES = [
+        { id:"simple", name:"シンプル", sw:"linear-gradient(135deg,#e9ded2,#c9a582)" },
+        { id:"cafe", name:"カフェ風", sw:"linear-gradient(135deg,#efe3d3,#b98d63)" },
+        { id:"modern", name:"モダン", sw:"linear-gradient(135deg,#d8dce2,#5d6470)" },
+        { id:"game", name:"ゲーム部屋", sw:"linear-gradient(135deg,#3c3a55,#8f7fd4)" },
+        { id:"korean", name:"韓国風", sw:"linear-gradient(135deg,#f6ecec,#d99aa4)" },
+        { id:"washitsu", name:"和室", sw:"linear-gradient(135deg,#e7dfc8,#77875a)" }
+      ];
+      var FURN = [
+        { id:"tv", icon:"📺", name:"テレビ" },
+        { id:"sofa", icon:"🛋️", name:"ソファ" },
+        { id:"table", icon:"🍰", name:"ローテーブル＆おやつ" },
+        { id:"plant", icon:"🪴", name:"観葉植物" },
+        { id:"shelf", icon:"📚", name:"本棚" },
+        { id:"beanbag", icon:"🫧", name:"ビーズクッション" }
+      ];
+
+      /* ================= アバターSVG ================= */
+      function avatarSVG(o){
+        var top = TOPS[o.top] || TOPS.knit;
+        var bot = BOTTOMS[o.bottom] || BOTTOMS.plaid;
+        var sh  = SHOES[o.shoes] || SHOES.loafer;
+        var plaidLines = bot.plaid ?
+          '<path d="M64 178 L136 178 M62 192 L138 192 M82 168 L76 210 M100 168 L100 212 M118 168 L124 210" stroke="rgba(255,255,255,.35)" stroke-width="2.5" fill="none"/>' : "";
+        var bottomShape = bot.pants ?
+          '<path d="M70 166 L130 166 L128 214 L106 214 L101 184 L96 214 L72 214 Z" fill="'+bot.color+'"/>' :
+          '<path d="M68 164 L132 164 L143 212 L57 212 Z" fill="'+bot.color+'"/>'+plaidLines;
+        var deco = "";
+        if(top.style==="uniform"){
+          deco = '<path d="M88 96 L100 112 L112 96 L106 94 L100 102 L94 94 Z" fill="#f4f1ea"/>'
+               + '<path d="M100 106 L91 118 L100 124 L109 118 Z" fill="'+top.accent+'"/>'
+               + '<circle cx="100" cy="112" r="3.4" fill="'+top.accent+'"/>';
+        } else if(top.style==="sailor"){
+          deco = '<path d="M82 94 L100 116 L118 94 L118 104 L100 124 L82 104 Z" fill="'+top.accent+'"/>'
+               + '<path d="M100 116 L93 128 L100 133 L107 128 Z" fill="#c0536b"/>';
+        } else if(top.style==="apron"){
+          deco = '<path d="M84 118 L116 118 L120 168 L80 168 Z" fill="'+top.accent+'" opacity=".85"/>'
+               + '<path d="M84 118 L116 118" stroke="#fff" stroke-width="3"/>';
+        } else {
+          deco = '<path d="M86 95 Q100 106 114 95 L112 104 Q100 112 88 104 Z" fill="'+top.accent+'" opacity=".8"/>';
+        }
+        return '<svg viewBox="0 0 200 272" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="アバター" style="display:block;width:100%;height:auto;">'
+          + '<ellipse cx="100" cy="262" rx="40" ry="6" fill="rgba(80,55,45,.14)"/>'
+          + '<path d="M100 12 C58 12 40 44 42 88 C43 122 34 152 48 176 L64 176 C58 142 60 118 60 96 L140 96 C140 118 142 142 136 176 L152 176 C166 152 157 122 158 88 C160 44 142 12 100 12 Z" fill="'+o.hair+'"/>'
+          + '<rect x="83" y="196" width="11" height="42" rx="5" fill="#ffe0cb"/>'
+          + '<rect x="106" y="196" width="11" height="42" rx="5" fill="#ffe0cb"/>'
+          + '<rect x="81" y="226" width="15" height="17" rx="5" fill="'+sh.socks+'"/>'
+          + '<rect x="104" y="226" width="15" height="17" rx="5" fill="'+sh.socks+'"/>'
+          + '<path d="M78 240 L99 240 L100 254 Q89 258 79 254 Z" fill="'+sh.color+'"/>'
+          + '<path d="M101 240 L122 240 L121 254 Q111 258 100 254 Z" fill="'+sh.color+'"/>'
+          + bottomShape
+          + '<path d="M70 106 C70 97 84 90 100 90 C116 90 130 97 130 106 L136 168 L64 168 Z" fill="'+top.color+'"/>'
+          + '<path d="M70 108 C60 118 56 136 60 152 L72 150 C70 134 72 120 76 112 Z" fill="'+top.color+'"/>'
+          + '<path d="M130 108 C140 118 144 136 140 152 L128 150 C130 134 128 120 124 112 Z" fill="'+top.color+'"/>'
+          + '<ellipse cx="60" cy="154" rx="6" ry="5" fill="#ffe0cb"/><ellipse cx="140" cy="154" rx="6" ry="5" fill="#ffe0cb"/>'
+          + deco
+          + '<rect x="93" y="76" width="14" height="16" rx="5" fill="#ffd9c2"/>'
+          + '<ellipse cx="100" cy="58" rx="35" ry="31" fill="#ffe7d4"/>'
+          + '<path d="M63 66 C58 34 76 14 100 14 C124 14 142 34 137 66 C132 46 122 38 113 44 C110 33 100 30 95 42 C84 36 70 44 63 66 Z" fill="'+o.hair+'"/>'
+          + '<path d="M64 58 C60 84 62 106 68 122 L78 118 C72 98 71 78 73 62 Z" fill="'+o.hair+'"/>'
+          + '<path d="M136 58 C140 84 138 106 132 122 L122 118 C128 98 129 78 127 62 Z" fill="'+o.hair+'"/>'
+          + '<rect x="126" y="34" width="13" height="4" rx="2" transform="rotate(24 132 36)" fill="#e8e2da"/>'
+          + '<ellipse cx="85" cy="60" rx="4.6" ry="7.4" fill="#453130"/><ellipse cx="115" cy="60" rx="4.6" ry="7.4" fill="#453130"/>'
+          + '<circle cx="86.6" cy="56.6" r="1.8" fill="#fff"/><circle cx="116.6" cy="56.6" r="1.8" fill="#fff"/>'
+          + '<path d="M79 49 Q85 45.5 91 49" stroke="#6b4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+          + '<path d="M109 49 Q115 45.5 121 49" stroke="#6b4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+          + '<ellipse cx="73" cy="71" rx="6.5" ry="3.4" fill="#f2a49d" opacity=".65"/><ellipse cx="127" cy="71" rx="6.5" ry="3.4" fill="#f2a49d" opacity=".65"/>'
+          + '<path d="M96.5 73 Q100 76 103.5 73" stroke="#c97a6d" stroke-width="1.8" fill="none" stroke-linecap="round"/>'
+          + '</svg>';
+      }
+      function myOutfit(){ return { hair:state.hair, top:state.top, bottom:state.bottom, shoes:state.shoes }; }
+      function friendOutfit(f){ return { hair:f.hair, top: f.id==="runa" ? "uniform" : (f.id==="mio" ? "knit" : "cardigan"), bottom: f.id==="sakura" ? "pleats" : "plaid", shoes:"loafer" }; }
+      function outfitLabel(){
+        if(state.top==="uniform") return "制服コーデ";
+        if(state.top==="sailor") return "セーラー服コーデ";
+        return TOPS[state.top].name + " × " + BOTTOMS[state.bottom].name;
+      }
+
+      /* ================= ルーム描画 ================= */
+      function roomHTML(mini){
+        var f = state.furn;
+        var mates = "";
+        if(!mini){
+          var pos = [4, 30, 56, 76];
+          var order;
+          if(conn.connected && conn.users.length){
+            var others = conn.users.slice(0, 3).map(function(u){
+              return { name:u.name, outfit:{ hair:u.hair, top:u.top, bottom:u.bottom, shoes:u.shoes } };
+            });
+            order = others.slice(0, 1).concat([{ name:(state.name || "あなた"), you:true }], others.slice(1));
+          } else if(conn.connected){
+            order = [{ name:(state.name || "あなた"), you:true }];
+            pos = [38, 8, 60, 80];
+          } else {
+            order = [FRIENDS[0], { name:(state.name || "あなた"), you:true }, FRIENDS[2], FRIENDS[1]];
+          }
+          mates = '<div class="mates">'
+            + order.map(function(m, i){
+                var av = m.you ? avatarSVG(myOutfit()) : (m.outfit ? avatarSVG(m.outfit) : avatarSVG(friendOutfit(m)));
+                return '<div class="mate'+(m.you?" you":"")+'" style="left:'+pos[i]+'%;">'
+                  + '<div class="av">'+av+'</div><span class="mname">'+escapeHtml(m.name)+(m.you?"（あなた）":"")+'</span></div>';
+              }).join("")
+            + '</div>'
+            + '<div class="bubble" id="bubble1" style="left:20%;">みんなきたー！</div>'
+            + '<div class="bubble hide" id="bubble2" style="left:70%;">やった〜！</div>';
+        }
+        return '<div class="room'+(state.party?" party":"")+'" data-theme="'+state.theme+'">'
+          + '<div class="party-light"></div>'
+          + '<div class="garland">✦ ✦ ✦ ✦ ✦</div>'
+          + '<div class="disco">🪩</div>'
+          + '<div class="room-lamp"></div>'
+          + '<div class="room-window"><div class="city"></div><div class="bar-v"></div><div class="bar-h"></div></div>'
+          + (f.shelf ? '<div class="shelf">📚🪴</div>' : '')
+          + (f.tv ? '<div class="tvset"><div class="tv"></div><div class="tvstand"></div></div>' : '')
+          + '<div class="rug"></div>'
+          + (f.sofa ? '<div class="sofa"></div>' : '')
+          + (f.table ? '<div class="table"><span class="snack">🍮 ☕ 🍪</span></div>' : '')
+          + (f.plant ? '<div class="plant">🪴</div>' : '')
+          + (f.beanbag ? '<div class="beanbag"></div>' : '')
+          + '<div class="floor-note"><span class="chip">⌂ みんなのリビング ・ '+(state.party ? "パーティー中！" : THEMES.filter(function(t){return t.id===state.theme;})[0].name)+'</span></div>'
+          + mates
+          + '</div>';
+      }
+      function renderRooms(){
+        document.getElementById("homeRoom").innerHTML = roomHTML(false);
+        document.getElementById("decoRoom").innerHTML = roomHTML(true);
+      }
+      function escapeHtml(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+      /* ================= トースト ================= */
+      var toastTimer = null;
+      function toast(msg){
+        var t = document.getElementById("toast");
+        t.textContent = msg; t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2400);
+      }
+
+      /* ================= 画面遷移 ================= */
+      function showView(id){
+        ["door","home","chat","closet","deco","play","settings"].forEach(function(v){
+          document.getElementById("screen-"+v).classList.toggle("active", v===id);
+        });
+        document.querySelectorAll(".tab").forEach(function(t){
+          t.classList.toggle("sel", t.dataset.goto===id);
+        });
+        window.scrollTo({ top:0 });
+        if(id==="chat"){ var b=document.getElementById("chatBox"); b.scrollTop = b.scrollHeight; }
+      }
+      document.querySelectorAll("[data-goto]").forEach(function(el){
+        el.addEventListener("click", function(){ showView(el.dataset.goto); });
+      });
+
+      /* ================= ドア画面 ================= */
+      function refreshDoorAvatar(){
+        document.getElementById("doorAvatar").innerHTML = avatarSVG(myOutfit());
+        document.getElementById("doorOutfitName").textContent =
+          state.stage==="univ" ? "私服でスタート" : "制服でスタート";
+      }
+      document.getElementById("stageRow").addEventListener("click", function(e){
+        var btn = e.target.closest(".stage-btn"); if(!btn) return;
+        document.querySelectorAll(".stage-btn").forEach(function(b){ b.classList.remove("sel"); });
+        btn.classList.add("sel");
+        state.stage = btn.dataset.stage;
+        if(state.stage==="univ"){ state.top="knit"; state.bottom="plaid"; state.shoes="sneaker"; }
+        else { state.top="uniform"; state.bottom="plaid"; state.shoes="loafer"; }
+        refreshDoorAvatar(); renderAll();
+      });
+      document.getElementById("hairRow").addEventListener("click", function(e){
+        var btn = e.target.closest(".hair-dot"); if(!btn) return;
+        document.querySelectorAll(".hair-dot").forEach(function(b){ b.classList.remove("sel"); });
+        btn.classList.add("sel");
+        state.hair = btn.dataset.hair;
+        refreshDoorAvatar(); renderAll();
+      });
+      document.getElementById("enterBtn").addEventListener("click", function(){
+        state.name = document.getElementById("nameInput").value.trim();
+        var scene = document.getElementById("doorScene");
+        scene.classList.add("open");
+        setTimeout(function(){
+          state.entered = true;
+          document.getElementById("tabbar").classList.add("show");
+          document.getElementById("greetText").textContent = "おかえりなさい、" + (state.name || "あなた") + "！";
+          renderAll();
+          showView("home");
+          startBubbles();
+          if(loadConnSettings()){ connectOnline(true); }
+          if(!state.pushShown){
+            state.pushShown = true;
+            setTimeout(function(){ document.getElementById("pushCard").classList.add("show"); }, 3500);
+          }
+        }, 1050);
+      });
+      document.getElementById("exitBtn").addEventListener("click", function(){
+        document.getElementById("tabbar").classList.remove("show");
+        document.getElementById("doorScene").classList.remove("open");
+        showView("door");
+        toast("玄関に戻ったよ。またいつでも入ってね");
+      });
+      document.getElementById("bellBtn").addEventListener("click", function(){
+        document.getElementById("bellBadge").style.display = "none";
+        toast("新しい通知：るなちゃんがルームに来ています");
+        document.getElementById("pushCard").classList.add("show");
+      });
+      document.getElementById("pushJoin").addEventListener("click", function(){
+        document.getElementById("pushCard").classList.remove("show");
+        document.getElementById("bellBadge").style.display = "none";
+        setBubble("るな", "わーい、みんなそろった！");
+        toast("るなちゃんを迎えたよ！");
+      });
+
+      /* ================= 吹き出し ================= */
+      var bubbleLines = [
+        ["みんなきたー！","やった〜！"], ["今日もおつかれさま〜","おかえり！"],
+        ["おやつ食べる？","食べる食べる！"], ["このゲーム強い…！","次は勝つ〜"],
+        ["明日なにする？","カフェ行こ！"], ["宿題おわった？","もうちょっと…！"]
+      ];
+      var bubbleIdx = 0, bubbleTimer = null;
+      function setBubble(who, text){
+        var b1 = document.getElementById("bubble1"), b2 = document.getElementById("bubble2");
+        if(!b1 || !b2) return;
+        b1.textContent = text; b1.classList.remove("hide"); b2.classList.add("hide");
+      }
+      function startBubbles(){
+        if(bubbleTimer) return;
+        bubbleTimer = setInterval(function(){
+          var b1 = document.getElementById("bubble1"), b2 = document.getElementById("bubble2");
+          if(!b1 || !b2) return;
+          bubbleIdx = (bubbleIdx + 1) % bubbleLines.length;
+          var pair = bubbleLines[bubbleIdx];
+          var showFirst = bubbleIdx % 2 === 0;
+          b1.textContent = pair[0]; b2.textContent = pair[1];
+          b1.classList.toggle("hide", !showFirst);
+          b2.classList.toggle("hide", showFirst);
+        }, 3600);
+      }
+
+      /* ================= メンバー ================= */
+      function renderMembers(){
+        var me = '<div class="member"><div class="face" style="background:var(--accent);">あ</div>'
+          + '<div class="mi"><b>'+escapeHtml(state.name || "あなた")+'（あなた）</b><small>'+outfitLabel()+' ・ リビングにいるよ</small></div>'
+          + '<span class="status-dot">● '+(conn.connected ? "在室中" : "在宅中")+'</span></div>';
+        if(conn.connected){
+          var othersHtml = conn.users.length ? conn.users.map(function(u){
+            return '<div class="member"><div class="face" style="background:'+colorForName(u.name)+';">'+escapeHtml(u.name.charAt(0))+'</div>'
+              + '<div class="mi"><b>'+escapeHtml(u.name)+'</b><small>同じルームに接続中</small></div>'
+              + '<span class="status-dot">● 在室中</span></div>';
+          }).join("") : '<div class="member"><div class="mi"><b>まだ誰も来ていないよ</b><small>ルームコードを友達に直接伝えてね</small></div></div>';
+          document.getElementById("memberList").innerHTML = me + othersHtml;
+          return;
+        }
+        document.getElementById("memberList").innerHTML = me + FRIENDS.map(function(f){
+          return '<div class="member"><div class="face" style="background:'+f.color+';">'+f.name.charAt(0)+'</div>'
+            + '<div class="mi"><b>'+f.name+'ちゃん</b><small>'+f.doing+'</small></div>'
+            + '<span class="status-dot'+(f.status==="在宅中"?"":" away")+'">● '+f.status+'</span></div>';
+        }).join("");
+      }
+
+      /* ================= チャット ================= */
+      var chatLog = [
+        { who:"runa", text:"ただいま〜！今日もおつかれさま" },
+        { who:"mio", text:"おかえり〜！おやつ買ってきたよ🍮" },
+        { who:"sakura", text:"あとでみんなでゲームしよ！" },
+        { who:"runa", text:"さんせーい！テレビ占領しとくね" }
+      ];
+      var replies = [
+        { who:"runa", text:"うんうん、わかる〜！" },
+        { who:"mio", text:"それいいね！やろやろ" },
+        { who:"sakura", text:"まかせて！すぐ行くね" },
+        { who:"runa", text:"( ᐢ. ̫ .ᐢ ) いいよ〜" },
+        { who:"mio", text:"今日もいちにちおつかれさまだったね" },
+        { who:"sakura", text:"じゃあリビング集合で！" }
+      ];
+      var replyIdx = 0;
+      function friendById(id){ return FRIENDS.filter(function(f){ return f.id===id; })[0]; }
+      function renderChat(){
+        document.getElementById("chatBox").innerHTML = chatLog.map(function(m){
+          if(m.me){
+            return '<div class="msg me"><div class="col"><div class="bal">'+escapeHtml(m.text)+'</div></div></div>';
+          }
+          if(m.system){
+            return '<div class="msg system"><div class="col"><div class="bal">'+escapeHtml(m.text)+'</div></div></div>';
+          }
+          if(m.remote){
+            return '<div class="msg"><div class="face" style="background:'+m.color+';">'+escapeHtml(m.name.charAt(0))+'</div>'
+              + '<div class="col"><p class="who">'+escapeHtml(m.name)+'</p><div class="bal">'+escapeHtml(m.text)+'</div></div></div>';
+          }
+          var f = friendById(m.who);
+          return '<div class="msg"><div class="face" style="background:'+f.color+';">'+f.name.charAt(0)+'</div>'
+            + '<div class="col"><p class="who">'+f.name+'ちゃん</p><div class="bal">'+escapeHtml(m.text)+'</div></div></div>';
+        }).join("");
+        var b = document.getElementById("chatBox"); b.scrollTop = b.scrollHeight;
+      }
+      function pushReply(){
+        var box = document.getElementById("chatBox");
+        var typing = document.createElement("div");
+        typing.className = "msg typing";
+        var r = replies[replyIdx % replies.length]; replyIdx++;
+        var f = friendById(r.who);
+        typing.innerHTML = '<div class="face" style="background:'+f.color+';">'+f.name.charAt(0)+'</div><div class="col"><p class="who">'+f.name+'ちゃん</p><div class="bal">・・・</div></div>';
+        box.appendChild(typing); box.scrollTop = box.scrollHeight;
+        setTimeout(function(){
+          typing.remove();
+          chatLog.push({ who:r.who, text:r.text });
+          renderChat();
+        }, 1100);
+      }
+      function sendChat(text){
+        chatLog.push({ me:true, text:text });
+        renderChat();
+        if(conn.connected){
+          broadcastChat(text);
+        } else {
+          setTimeout(pushReply, 650);
+        }
+      }
+      document.getElementById("chatForm").addEventListener("submit", function(e){
+        e.preventDefault();
+        var input = document.getElementById("chatInput");
+        var text = input.value.trim(); if(!text) return;
+        input.value = "";
+        sendChat(text);
+      });
+      document.getElementById("stampRow").addEventListener("click", function(e){
+        var btn = e.target.closest(".stamp-btn"); if(!btn) return;
+        sendChat(btn.textContent.trim());
+      });
+
+      /* ================= クローゼット ================= */
+      var closetCat = "top";
+      function renderCloset(){
+        document.getElementById("closetAvatar").innerHTML = avatarSVG(myOutfit());
+        document.getElementById("wearingChip").textContent = outfitLabel();
+        var data = closetCat==="top" ? TOPS : (closetCat==="bottom" ? BOTTOMS : SHOES);
+        var cur = closetCat==="top" ? state.top : (closetCat==="bottom" ? state.bottom : state.shoes);
+        document.getElementById("itemGrid").innerHTML = Object.keys(data).map(function(key){
+          var it = data[key];
+          return '<button class="item-btn'+(key===cur?" sel":"")+'" data-item="'+key+'">'
+            + '<span class="sw" style="background:'+it.color+'"></span>'
+            + '<span><b>'+it.name+'</b><small>'+it.sub+'</small></span></button>';
+        }).join("");
+      }
+      document.getElementById("closetTabs").addEventListener("click", function(e){
+        var btn = e.target.closest(".closet-tab"); if(!btn) return;
+        document.querySelectorAll(".closet-tab").forEach(function(b){ b.classList.remove("sel"); });
+        btn.classList.add("sel");
+        closetCat = btn.dataset.cat;
+        renderCloset();
+      });
+      document.getElementById("itemGrid").addEventListener("click", function(e){
+        var btn = e.target.closest(".item-btn"); if(!btn) return;
+        var key = btn.dataset.item;
+        if(closetCat==="top") state.top = key;
+        if(closetCat==="bottom") state.bottom = key;
+        if(closetCat==="shoes") state.shoes = key;
+        renderAll();
+        syncPresence();
+        toast("着替えたよ：" + outfitLabel());
+      });
+
+      /* ================= 模様替え ================= */
+      function renderDeco(){
+        document.getElementById("themeGrid").innerHTML = THEMES.map(function(t){
+          return '<button class="theme-btn'+(t.id===state.theme?" sel":"")+'" data-theme="'+t.id+'">'
+            + '<div class="tsw" style="background:'+t.sw+'"></div>'+t.name+'</button>';
+        }).join("");
+        document.getElementById("furnList").innerHTML = FURN.map(function(f){
+          var on = state.furn[f.id];
+          return '<button class="furn-btn'+(on?" on":"")+'" data-furn="'+f.id+'">'
+            + '<span class="fi">'+f.icon+'</span><b>'+f.name+'</b>'
+            + '<span class="pill">'+(on ? "出してる" : "しまった")+'</span></button>';
+        }).join("");
+      }
+      document.getElementById("themeGrid").addEventListener("click", function(e){
+        var btn = e.target.closest(".theme-btn"); if(!btn) return;
+        state.theme = btn.dataset.theme;
+        renderAll();
+        broadcastRoomState();
+        toast("部屋タイプを「" + btn.textContent.trim() + "」にしたよ");
+      });
+      document.getElementById("furnList").addEventListener("click", function(e){
+        var btn = e.target.closest(".furn-btn"); if(!btn) return;
+        var id = btn.dataset.furn;
+        state.furn[id] = !state.furn[id];
+        renderAll();
+      });
+
+      /* ================= あそぶ ================= */
+      document.getElementById("partyBtn").addEventListener("click", function(){
+        state.party = !state.party;
+        this.textContent = state.party ? "パーティーを終わる" : "パーティーを始める";
+        renderRooms();
+        broadcastRoomState();
+        if(state.party){ setBubble("", "パーティーだ〜！🪩"); toast("パーティーモード ON！リビングを見てみてね"); }
+        else { toast("パーティーを終わったよ"); }
+      });
+
+      var race = { running:false, vals:{ me:0, runa:0, mio:0, sakura:0 }, timer:null };
+      var racers = [
+        { id:"me", name:"あなた", color:"#a583a8" },
+        { id:"runa", name:"るな", color:"#c98ba6" },
+        { id:"mio", name:"みお", color:"#a5b8d9" },
+        { id:"sakura", name:"さくら", color:"#9dbb9a" }
+      ];
+      function renderRace(){
+        document.getElementById("raceRows").innerHTML = racers.map(function(r){
+          var v = Math.min(100, Math.floor(race.vals[r.id]));
+          return '<div class="race-row"><div class="face" style="background:'+r.color+';">'+r.name.charAt(0)+'</div>'
+            + '<div class="bar"><div class="fill" style="width:'+v+'%; background:'+r.color+';"></div></div>'
+            + '<div class="pct">'+v+'%</div></div>';
+        }).join("");
+      }
+      function endRace(winner){
+        race.running = false;
+        clearInterval(race.timer);
+        document.getElementById("raceTap").disabled = true;
+        document.getElementById("raceResult").textContent =
+          winner==="me" ? "🏆 あなたの勝ち！おやつゲット！" :
+          "🏆 " + racers.filter(function(r){ return r.id===winner; })[0].name + "ちゃんの勝ち！次は勝とう";
+        if(winner==="me"){ chatLog.push({ who:"mio", text:"すごい！おやつダッシュ速すぎ〜" }); }
+      }
+      function checkRace(){
+        for(var i=0;i<racers.length;i++){
+          if(race.vals[racers[i].id] >= 100){ endRace(racers[i].id); return; }
+        }
+      }
+      document.getElementById("raceStart").addEventListener("click", function(){
+        race.vals = { me:0, runa:0, mio:0, sakura:0 };
+        race.running = true;
+        document.getElementById("raceResult").textContent = "よーい、スタート！連打してね";
+        document.getElementById("raceTap").disabled = false;
+        renderRace();
+        clearInterval(race.timer);
+        race.timer = setInterval(function(){
+          ["runa","mio","sakura"].forEach(function(id){ race.vals[id] += Math.random()*3.4 + 0.8; });
+          renderRace(); checkRace();
+        }, 200);
+      });
+      document.getElementById("raceTap").addEventListener("click", function(){
+        if(!race.running) return;
+        race.vals.me += 4.2;
+        renderRace(); checkRace();
+      });
+
+      var invitees = [
+        { name:"ゆい", note:"同じクラスの友達", done:false },
+        { name:"はると", note:"ゲーム友達", done:false }
+      ];
+      function renderInvite(){
+        document.getElementById("inviteList").innerHTML = invitees.map(function(p, i){
+          return '<div class="member"><div class="face" style="background:#cbb8a8;">'+p.name.charAt(0)+'</div>'
+            + '<div class="mi"><b>'+p.name+'</b><small>'+p.note+'</small></div>'
+            + (p.done ? '<span class="status-dot">通知済み ✓</span>' : '<button class="ghost-btn" data-invite="'+i+'">招待する</button>')
+            + '</div>';
+        }).join("");
+      }
+      document.getElementById("inviteList").addEventListener("click", function(e){
+        var btn = e.target.closest("[data-invite]"); if(!btn) return;
+        var p = invitees[Number(btn.dataset.invite)];
+        p.done = true;
+        renderInvite();
+        toast(p.name + "に通知を送ったよ！");
+      });
+
+      /* ================= オンライン接続（API） =================
+         実キーはコードに一切含めない。URL・キーは設定画面で実行時に入力し、
+         この端末のブラウザ内（localStorage）にだけ保存する。
+         未設定・接続失敗時はローカルモードで全機能が動く。 */
+      var conn = {
+        client:null, channel:null, connected:false, connecting:false,
+        clientId:"u-" + Math.random().toString(36).slice(2, 10),
+        users:[], settings:null, error:""
+      };
+      var CONN_KEY = "sharehouse_conn_v1";
+      function loadConnSettings(){
+        try {
+          var raw = localStorage.getItem(CONN_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch(e){ return conn.settings; }
+      }
+      function saveConnSettings(s){
+        conn.settings = s;
+        try {
+          if(s) localStorage.setItem(CONN_KEY, JSON.stringify(s));
+          else localStorage.removeItem(CONN_KEY);
+        } catch(e){ /* ブラウザが保存を拒否した場合はこのセッション内だけ保持 */ }
+      }
+      function colorForName(name){
+        var colors = ["#c98ba6","#a5b8d9","#9dbb9a","#d9a45b","#a583a8","#7fb3c8"];
+        var h = 0; for(var i=0;i<name.length;i++){ h = (h*31 + name.charCodeAt(i)) >>> 0; }
+        return colors[h % colors.length];
+      }
+      function presencePayload(){
+        return {
+          clientId: conn.clientId,
+          name: state.name || "あなた",
+          hair: state.hair, top: state.top, bottom: state.bottom, shoes: state.shoes,
+          online_at: new Date().toISOString()
+        };
+      }
+      function syncPresence(){
+        if(conn.connected && conn.channel){
+          conn.channel.track(presencePayload()).catch(function(){});
+        }
+      }
+      function broadcastChat(text){
+        if(!conn.channel || !conn.connected) return;
+        conn.channel.send({ type:"broadcast", event:"chat", payload:{ name: state.name || "あなた", text:text } }).catch(function(){});
+      }
+      function broadcastRoomState(){
+        if(!conn.channel || !conn.connected) return;
+        conn.channel.send({ type:"broadcast", event:"roomstate", payload:{ theme: state.theme, party: state.party } }).catch(function(){});
+      }
+      function setConnStatus(text, mode){
+        var el = document.getElementById("connStatus");
+        if(el) el.textContent = "状態：" + text;
+        var chip = document.getElementById("connChip");
+        var chipText = document.getElementById("connChipText");
+        if(chip && chipText){
+          chip.classList.toggle("online", mode==="online");
+          chip.classList.toggle("error", mode==="error");
+          chipText.textContent = text;
+        }
+      }
+      function updateOnlineUI(){
+        var s = conn.settings || loadConnSettings();
+        document.getElementById("roomCodeBig").textContent = s && s.room ? s.room : "未設定";
+        if(conn.connected){
+          document.getElementById("greetSub").textContent =
+            "オンライン ・ ルーム「" + (s ? s.room : "") + "」・ " + (conn.users.length + 1) + "人在室";
+        } else if(state.entered){
+          document.getElementById("greetSub").textContent = "みんなのリビング ・ ローカルモード";
+        }
+      }
+      function refreshPresenceUsers(){
+        if(!conn.channel) return;
+        var st = conn.channel.presenceState();
+        var users = [];
+        Object.keys(st).forEach(function(key){
+          if(key === conn.clientId) return;
+          var arr = st[key];
+          if(arr && arr.length){
+            var p = arr[0];
+            users.push({ name: p.name || "友達", hair: p.hair || "#6b4a3a", top: p.top || "knit", bottom: p.bottom || "plaid", shoes: p.shoes || "loafer" });
+          }
+        });
+        conn.users = users;
+        renderRooms(); renderMembers(); updateOnlineUI();
+      }
+      function connectOnline(fromSaved){
+        var url, key, room;
+        if(fromSaved){
+          var s = loadConnSettings();
+          if(!s || !s.url || !s.key || !s.room) return;
+          url = s.url; key = s.key; room = s.room;
+        } else {
+          url = document.getElementById("setUrl").value.trim();
+          key = document.getElementById("setKey").value.trim();
+          room = document.getElementById("setRoom").value.trim();
+          if(!url || !key || !room){ toast("URL・キー・ルームコードを全部入れてね"); return; }
+          if(url.indexOf("https://") !== 0){ toast("URLは https:// から始まるものを入れてね"); return; }
+          saveConnSettings({ url:url, key:key, room:room });
+        }
+        if(!window.supabase){
+          setConnStatus("接続ライブラリを読み込めませんでした。ローカルモードで遊べます", "error");
+          return;
+        }
+        disconnectOnline(true);
+        conn.connecting = true;
+        setConnStatus("接続中…（ルーム「" + room + "」）", "");
+        try {
+          conn.client = window.supabase.createClient(url, key);
+        } catch(e){
+          conn.connecting = false;
+          setConnStatus("接続先の作成に失敗しました。URLとキーを確認してね", "error");
+          return;
+        }
+        var ch = conn.client.channel("sharehouse-room-" + room, {
+          config: { broadcast:{ self:false }, presence:{ key: conn.clientId } }
+        });
+        conn.channel = ch;
+        ch.on("presence", { event:"sync" }, function(){ refreshPresenceUsers(); });
+        ch.on("presence", { event:"join" }, function(payload){
+          (payload.newPresences || []).forEach(function(p){
+            if(p.clientId === conn.clientId) return;
+            var nm = p.name || "友達";
+            toast(nm + "さんがルームに来たよ！");
+            chatLog.push({ system:true, text: nm + "さんがルームに来ました" });
+            renderChat();
+          });
+        });
+        ch.on("presence", { event:"leave" }, function(payload){
+          (payload.leftPresences || []).forEach(function(p){
+            if(p.clientId === conn.clientId) return;
+            var nm = p.name || "友達";
+            toast(nm + "さんが帰ったよ");
+            chatLog.push({ system:true, text: nm + "さんが帰りました" });
+            renderChat();
+          });
+        });
+        ch.on("broadcast", { event:"chat" }, function(msg){
+          var p = msg.payload || {};
+          if(!p.text) return;
+          chatLog.push({ remote:true, name: p.name || "友達", color: colorForName(p.name || "友達"), text: String(p.text) });
+          renderChat();
+        });
+        ch.on("broadcast", { event:"roomstate" }, function(msg){
+          var p = msg.payload || {};
+          if(p.theme && THEMES.some(function(t){ return t.id===p.theme; })) state.theme = p.theme;
+          if(typeof p.party === "boolean"){
+            state.party = p.party;
+            document.getElementById("partyBtn").textContent = state.party ? "パーティーを終わる" : "パーティーを始める";
+          }
+          renderAll();
+          toast("ルームの様子が同期されたよ");
+        });
+        ch.subscribe(function(status){
+          if(status === "SUBSCRIBED"){
+            conn.connected = true; conn.connecting = false;
+            ch.track(presencePayload()).catch(function(){});
+            setConnStatus("オンライン接続中 ・ ルーム「" + room + "」", "online");
+            chatLog.push({ system:true, text:"オンラインでルーム「" + room + "」につながりました" });
+            renderChat(); renderAll();
+            toast("オンラインでつながったよ！");
+          } else if(status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED"){
+            if(conn.connected || conn.connecting){
+              conn.connected = false; conn.connecting = false; conn.users = [];
+              setConnStatus("接続できませんでした。ローカルモードで遊べます（URL・キー・Realtime設定を確認してね）", "error");
+              renderAll();
+            }
+          }
+        });
+      }
+      function disconnectOnline(silent){
+        if(conn.channel && conn.client){
+          try { conn.client.removeChannel(conn.channel); } catch(e){}
+        }
+        conn.channel = null; conn.client = null;
+        conn.connected = false; conn.connecting = false; conn.users = [];
+        if(!silent){
+          setConnStatus("ローカルモード", "");
+          renderAll();
+        }
+      }
+
+      /* 設定画面の開閉と操作 */
+      function openSettings(){
+        var s = loadConnSettings();
+        if(s){
+          document.getElementById("setUrl").value = s.url || "";
+          document.getElementById("setKey").value = s.key || "";
+          document.getElementById("setRoom").value = s.room || "";
+        }
+        showView("settings");
+      }
+      document.getElementById("settingsBtn").addEventListener("click", openSettings);
+      document.getElementById("doorSettingsBtn").addEventListener("click", openSettings);
+      document.getElementById("playSettingsBtn").addEventListener("click", openSettings);
+      document.getElementById("settingsBack").addEventListener("click", function(){
+        showView(state.entered ? "home" : "door");
+      });
+      document.getElementById("connectBtn").addEventListener("click", function(){ connectOnline(false); });
+      document.getElementById("disconnectBtn").addEventListener("click", function(){
+        disconnectOnline(false);
+        toast("切断したよ。ローカルモードで遊べます");
+      });
+      document.getElementById("clearSettingsBtn").addEventListener("click", function(){
+        disconnectOnline(true);
+        saveConnSettings(null);
+        document.getElementById("setUrl").value = "";
+        document.getElementById("setKey").value = "";
+        document.getElementById("setRoom").value = "";
+        setConnStatus("ローカルモード（設定を消しました）", "");
+        renderAll();
+        toast("設定を消したよ");
+      });
+      document.getElementById("toggleKeyBtn").addEventListener("click", function(){
+        var k = document.getElementById("setKey");
+        k.type = k.type === "password" ? "text" : "password";
+      });
+      document.getElementById("genRoomBtn").addEventListener("click", function(){
+        var words = ["sakura","yuzu","hoshi","tsuki","mori","sora","hana","umi"];
+        var code = words[Math.floor(Math.random()*words.length)] + "-" + Math.floor(1000 + Math.random()*9000);
+        document.getElementById("setRoom").value = code;
+        toast("ルームコードを作ったよ：" + code);
+      });
+      conn.settings = loadConnSettings();
+      if(conn.settings) setConnStatus("設定あり（未接続）・ ルーム「" + conn.settings.room + "」", "");
+
+      /* ================= 全体描画 ================= */
+      function renderAll(){
+        renderRooms(); renderMembers(); renderCloset(); renderDeco(); renderRace(); renderInvite();
+        refreshDoorAvatar(); updateOnlineUI();
+      }
+      renderChat();
+      renderAll();
+    </script>
+  </body>
+</html>
